@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+@config "../tailwind.config.ts";
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -19,8 +19,41 @@
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes levitate-left {
+  0%, 100% { transform: translateY(-5%) rotateX(5deg) rotateY(-15deg) rotateZ(5deg); }
+  50% { transform: translateY(-8%) rotateX(2deg) rotateY(-12deg) rotateZ(3deg); }
+}
+
+@keyframes levitate-center {
+  0%, 100% { transform: translateY(-10%) rotateX(0deg) rotateY(0deg) scale(1); }
+  50% { transform: translateY(-12%) rotateX(-2deg) rotateY(2deg) scale(1.02); }
+}
+
+@keyframes levitate-right {
+  0%, 100% { transform: translateY(0%) rotateX(-5deg) rotateY(15deg) rotateZ(-5deg); }
+  50% { transform: translateY(-3%) rotateX(-2deg) rotateY(12deg) rotateZ(-3deg); }
+}
+
+@keyframes cascade {
+  0% { transform: translateY(-20vh) translateX(0px) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { transform: translateY(120vh) translateX(50px) rotate(15deg); opacity: 0; }
+}
+
+@keyframes mesh-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(5%, 10%) scale(1.1); }
+}
+@keyframes mesh-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-5%, -10%) scale(1.15); }
+}
+@keyframes mesh-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(10%, -5%) scale(0.9); }
+}
+@keyframes mesh-4 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-10%, 5%) scale(1.2); }
 }
