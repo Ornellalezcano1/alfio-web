@@ -49,7 +49,7 @@ export default function ScanViewer({ scanPdfFilename, scanImages, medio, fecha }
         aria-expanded={isOpen}
       >
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#8b5cf6]/10 flex items-center justify-center text-[#8b5cf6]">
+          <div className="w-12 h-12 rounded-xl bg-[#6A3FA0]/10 flex items-center justify-center text-[#6A3FA0]">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
@@ -65,7 +65,7 @@ export default function ScanViewer({ scanPdfFilename, scanImages, medio, fecha }
           </div>
         </div>
         
-        <div className={`w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#4a4a4a] transition-transform duration-300 ${isOpen ? 'rotate-180 bg-[#8b5cf6] border-[#8b5cf6] text-white' : 'bg-white'}`}>
+        <div className={`w-10 h-10 rounded-full border border-[#e5e7eb] flex items-center justify-center text-[#4a4a4a] transition-transform duration-300 ${isOpen ? 'rotate-180 bg-[#6A3FA0] border-[#6A3FA0] text-white' : 'bg-white'}`}>
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
@@ -120,7 +120,7 @@ export default function ScanViewer({ scanPdfFilename, scanImages, medio, fecha }
                   <button
                     key={idx}
                     onClick={() => setCurrentIndex(idx)}
-                    className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${idx === currentIndex ? 'bg-[#8b5cf6] w-6' : 'bg-[#e5e7eb] hover:bg-[#cbd5e1]'}`}
+                    className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${idx === currentIndex ? 'bg-[#6A3FA0] w-6' : 'bg-[#e5e7eb] hover:bg-[#cbd5e1]'}`}
                   />
                 ))}
               </div>
@@ -150,7 +150,7 @@ export default function ScanViewer({ scanPdfFilename, scanImages, medio, fecha }
           <div className="flex justify-end mt-4">
             <button
               onClick={() => setIsOpen(false)}
-              className="text-xs font-bold uppercase tracking-wider text-[#6b7280] hover:text-[#8b5cf6] transition-colors flex items-center gap-1.5 py-2 px-4 rounded-lg bg-white border border-[#e5e7eb] shadow-sm"
+              className="text-xs font-bold uppercase tracking-wider text-[#6b7280] hover:text-[#6A3FA0] transition-colors flex items-center gap-1.5 py-2 px-4 rounded-lg bg-white border border-[#e5e7eb] shadow-sm"
             >
               Ocultar escaneo
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

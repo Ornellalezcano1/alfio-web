@@ -7,24 +7,42 @@ import fs from 'fs';
 import path from 'path';
 import ScanViewer from '../../../components/ui/ScanViewer';
 import HeaderBanner from '../../../components/ui/HeaderBanner';
+import { Button } from '../../../components/ui/Button';
+import { ArrowIcon } from '../../../components/ui/ArrowIcon';
 
-function getMediaLogo(medio: string | undefined): string | null {
+function getMediaLogoConfig(medio: string | undefined): { src: string; className: string } | null {
   if (!medio) return null;
   const normalized = medio.toLowerCase().trim();
+
   if (normalized.includes('voz')) {
-    return '/Logo_of_La_Voz_del_interior_newspaper_since_2009.svg';
+    return {
+      src: '/Logo_of_La_Voz_del_interior_newspaper_since_2009.svg',
+      className: 'h-4 max-w-[90px] object-contain opacity-80 hover:opacity-100 transition-opacity',
+    };
   }
   if (normalized.includes('perfil')) {
-    return '/Perfil_logo.svg';
+    return {
+      src: '/Perfil_logo.svg',
+      className: 'h-5 max-w-[100px] object-contain opacity-80 hover:opacity-100 transition-opacity',
+    };
   }
   if (normalized.includes('nación') || normalized.includes('nacion')) {
-    return '/Logo_La_Nación.svg';
+    return {
+      src: '/Logo_La_Nacion.svg',
+      className: 'h-5 max-w-[110px] object-contain opacity-80 hover:opacity-100 transition-opacity',
+    };
   }
   if (normalized.includes('clarín') || normalized.includes('clarin')) {
-    return '/Clarín_logo.svg';
+    return {
+      src: '/Clarin_logo.svg',
+      className: 'h-5 max-w-[100px] object-contain opacity-80 hover:opacity-100 transition-opacity',
+    };
   }
   if (normalized.includes('infobae')) {
-    return '/Infobae_logo.svg';
+    return {
+      src: '/Infobae_logo.svg',
+      className: 'h-5 max-w-[100px] object-contain opacity-80 hover:opacity-100 transition-opacity',
+    };
   }
   return null;
 }
@@ -41,10 +59,10 @@ function getArticleText(pdfFilename: string | undefined): string | null {
   try {
     const jsonPath = path.join(process.cwd(), 'articles_data.json');
     if (!fs.existsSync(jsonPath)) return null;
-    
+
     const fileContent = fs.readFileSync(jsonPath, 'utf-8');
     const articles = JSON.parse(fileContent);
-    const article = articles.find((a: any) => a.filename === pdfFilename);
+    const article = articles.find((a: { filename: string; text: string }) => a.filename === pdfFilename);
     return article ? article.text : null;
   } catch (error) {
     console.error('Error reading article text:', error);
@@ -55,44 +73,32 @@ function getArticleText(pdfFilename: string | undefined): string | null {
 // Global text cleaning function to strip title and author lines from extracted PDF text
 function cleanArticleBodyText(rawText: string, title: string): string {
   if (!rawText) return "";
-  
-  let clean = rawText.trim();
-  
-  // 1. Identify and strip authors lines (e.g., "Por Alfio Germán Acosta \n 1 \n")
-  const authorRegex = /Por\s+Alfio\s+Germ[aá]n\s+Acosta\s*(\n)?\s*1\s*(\n)?/i;
-  const authorMatch = clean.match(authorRegex);
-  
-  if (authorMatch && authorMatch.index !== undefined) {
-    const bodyStartIndex = authorMatch.index + authorMatch[0].length;
-    return clean.slice(bodyStartIndex).trim();
-  }
-  
-  // 2. Fallback prefix cleaning for titles without author footnotes (like Par 5.1)
-  const normalizeForMatch = (str: string) => 
-    str.toLowerCase().replace(/[\s\n\r\t]+/g, ' ').replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").trim();
 
-  const normalizedTitle = normalizeForMatch(title);
-  const normalizedText = normalizeForMatch(clean);
-  
-  if (normalizedText.startsWith(normalizedTitle)) {
-    const lastWordOfTitle = title.split(/\s+/).pop() || "";
-    const cleanedWord = lastWordOfTitle.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").toLowerCase();
-    
-    const words = clean.split(/\s+/);
-    let index = -1;
-    for (let i = 0; i < words.length; i++) {
-      if (words[i].replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").toLowerCase() === cleanedWord) {
-        index = clean.toLowerCase().indexOf(words[i].toLowerCase()) + words[i].length;
+  let clean = rawText.trim();
+
+  // 1. Identify and strip author line footnote
+  const authorRegex = /Por\s+Alfio\s+Germ[aá]n\s+Acosta\s*(\n)?\s*\d*\s*(\n)?/i;
+  clean = clean.replace(authorRegex, '');
+
+  // 2. Strip title if it repeats at the beginning
+  const normalize = (str: string) => str.toLowerCase().replace(/[^\w]/g, '');
+  if (title && normalize(clean).startsWith(normalize(title).slice(0, 20))) {
+    const titleWords = title.split(/\s+/);
+    const lastWord = titleWords[titleWords.length - 1].replace(/[^\w]/g, '').toLowerCase();
+    const cleanWords = clean.split(/\s+/);
+    let matchIdx = -1;
+    for (let i = 0; i < Math.min(cleanWords.length, 30); i++) {
+      if (cleanWords[i].replace(/[^\w]/g, '').toLowerCase() === lastWord) {
+        matchIdx = clean.indexOf(cleanWords[i]) + cleanWords[i].length;
         break;
       }
     }
-    
-    if (index !== -1) {
-      return clean.slice(index).trim();
+    if (matchIdx !== -1) {
+      clean = clean.slice(matchIdx).trim();
     }
   }
-  
-  return clean;
+
+  return clean.trim();
 }
 
 export default async function ArticuloPage({ params }: { params: Promise<{ id: string }> }) {
@@ -103,121 +109,226 @@ export default async function ArticuloPage({ params }: { params: Promise<{ id: s
     notFound();
   }
 
-  const rawText = getArticleText(articulo.pdfFilename);
-  
-  // Clean rawText by removing titles/headers and excessive newlines
+  const rawText = getArticleText(articulo.pdfFilename || articulo.id);
   const cleanText = rawText ? cleanArticleBodyText(rawText, articulo.titulo) : '';
-  const cleanTextNoExcessNewlines = cleanText.replace(/\n\s*/g, ' ');
-  const sentences = cleanTextNoExcessNewlines.split(/(?<=\.)\s+/);
-  
-  // Group sentences into paragraphs (e.g. 3 sentences per paragraph) for better readability
-  const paragraphs = [];
-  for (let i = 0; i < sentences.length; i += 3) {
-    const chunk = sentences.slice(i, i + 3).join(' ');
-    if (chunk.trim().length > 0) {
-      paragraphs.push(chunk);
+
+  // Reconstruction pipeline for PDF text to eliminate single-word per line bug
+  const reconstructParagraphs = (text: string): string[] => {
+    if (!text) return [];
+
+    const cleaned = text
+      .replace(/\r\n/g, '\n')
+      .replace(/\n\s*\d+\s*(?=\n)/g, '\n'); // Strip standalone PDF page numbers
+
+    const lines = cleaned.split('\n');
+    const blocks: string[] = [];
+    let currentBlock: string[] = [];
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || /^\d+$/.test(trimmed)) continue;
+
+      const isHeading = /^¿[^\.\?]+\?$/i.test(trimmed) ||
+        (trimmed.startsWith('¿') && trimmed.includes('?') && trimmed.length < 120) ||
+        /^(bibliograf[íi]a|referencias(\s+bibliogr[áa]ficas)?)$/i.test(trimmed) ||
+        /^(introducci[oó]n|conclusi[oó]n|palabras\s+clave)$/i.test(trimmed);
+
+      if (isHeading) {
+        if (currentBlock.length > 0) {
+          blocks.push(currentBlock.join(' '));
+          currentBlock = [];
+        }
+        blocks.push(`## ${trimmed}`);
+      } else {
+        currentBlock.push(trimmed);
+      }
+
+      // Paragraph boundary: punctuation at end of line and sufficient word length
+      if (/[\.\:\?\!]\s*$/.test(trimmed) && currentBlock.join(' ').length > 220) {
+        blocks.push(currentBlock.join(' '));
+        currentBlock = [];
+      }
     }
-  }
+
+    if (currentBlock.length > 0) {
+      blocks.push(currentBlock.join(' '));
+    }
+
+    return blocks.map(b => b.replace(/\s+/g, ' ').trim()).filter(b => b.length > 0);
+  };
+
+  const paragraphBlocks = (
+    articulo.id === 'el-precariado' ||
+    articulo.id === 'lula-el-hijo-del-brasil'
+  )
+    ? cleanText.split(/\n\s*\n/).map(block => block.trim()).filter(Boolean)
+    : reconstructParagraphs(cleanText);
+
+  // Render reconstructed blocks to semantic JSX
+  const articleBlocks = paragraphBlocks.map((block, idx) => {
+    const isQuestionHeading = /^¿[^\.\?]+\?$/i.test(block) || (block.startsWith('¿') && block.includes('?') && block.length < 120);
+    const isBiblioHeading = /^(bibliograf[íi]a|referencias(\s+bibliogr[áa]ficas)?)$/i.test(block);
+    const isSubheading = /^(el nacimiento de|la fundación de|tres días después|en segundo lugar|en primer lugar)/i.test(block) && block.length < 90;
+
+    if (isBiblioHeading) {
+      return (
+        <h2 key={idx} className="text-2xl font-bold font-heading text-[#0A0A0E] mt-12 mb-6 pt-6 border-t border-gray-200">
+          <strong className="font-bold text-[#0A0A0E]">Referencias bibliográficas</strong>
+        </h2>
+      );
+    }
+
+    if (isQuestionHeading || isSubheading || (articulo.id === 'el-precariado' && block === 'Carencia y pérdida')) {
+      return (
+        <h2 key={idx} className="text-2xl md:text-3xl font-heading font-bold text-[#0A0A0E] mt-10 mb-5 leading-snug">
+          {block}
+        </h2>
+      );
+    }
+
+    if (block.startsWith('“') || block.startsWith('"') || (block.includes('“') && block.length < 250)) {
+      return (
+        <blockquote key={idx} className="my-8 pl-6 border-l-4 border-[#6A3FA0] italic text-[#2d3748] bg-[#f8f9fa] py-4 pr-4 rounded-r-2xl text-base md:text-lg font-light leading-relaxed">
+          {block}
+        </blockquote>
+      );
+    }
+
+    if (/^(\d+[\.\)]|\-|\•)\s+/.test(block)) {
+      return (
+        <div key={idx} className="my-4 p-4 bg-[#f8f9fa] rounded-2xl border border-gray-100 text-[#2d3748] leading-relaxed">
+          <p className="font-medium text-base">{block}</p>
+        </div>
+      );
+    }
+
+    if (/^[A-Z][a-z]+,\s+[A-Z]\.\s+\(\d{4}\)/.test(block)) {
+      return (
+        <p key={idx} className="mb-4 pl-6 -indent-6 text-sm text-[#4b5563] font-mono leading-relaxed">
+          {block}
+        </p>
+      );
+    }
+
+    return (
+      <p key={idx} className="mb-6 text-base md:text-lg text-[#333333] font-light leading-[1.8] max-w-[68ch]">
+        {block}
+      </p>
+    );
+  });
 
   return (
-    <main className="min-h-screen font-sans bg-white text-[#1a1a1a] selection:bg-[#8b5cf6] selection:text-white overflow-x-hidden">
+    <main className="min-h-screen font-sans bg-white text-[#1a1a1a] selection:bg-[#6A3FA0] selection:text-white overflow-x-hidden">
       <Header theme="light" />
 
-      <div className="relative z-10 pt-32 pb-24 px-6 max-w-4xl mx-auto">
-        
+      <div className="relative z-10 pt-32 pb-24 px-4 sm:px-6 max-w-4xl mx-auto">
+
         {/* Breadcrumb / Back button */}
         <div className="mb-12 flex justify-between items-center">
-          <Link href="/articulos" className="inline-flex items-center text-[#4a4a4a] hover:text-[#8b5cf6] transition-colors text-sm font-medium uppercase tracking-widest">
-            <span className="mr-2 text-lg leading-none">←</span> Volver a Artículos
+          <Link href="/articulos" className="inline-flex items-center text-[#4a4a4a] hover:text-[#6A3FA0] transition-colors text-sm font-medium uppercase tracking-widest">
+            <ArrowIcon direction="left" className="mr-2 h-5 w-5" /> Volver a Artículos
           </Link>
-          
-          {/* Contador de visitas */}
+
+          {/* Lecturas */}
           <div className="flex items-center gap-2 text-sm font-medium text-[#6b7280]">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-            <span>+1.200 lecturas</span>
+            <span>Lectura institucional</span>
           </div>
         </div>
 
         {/* 1. [BANNER DE ENCABEZADO] */}
-        <HeaderBanner 
-          bannerImages={articulo.bannerImages}
-          titulo={articulo.titulo}
-          categoria={articulo.categoria}
-          fecha={articulo.fecha}
-        />
+        {!(articulo.id === 'lula-el-hijo-del-brasil' && !articulo.bannerImages?.length) && (
+          <HeaderBanner
+            bannerImages={articulo.bannerImages}
+            titulo={articulo.titulo}
+            categoria={articulo.categoria}
+            fecha={articulo.fecha}
+            objectPosition={articulo.objectPosition}
+            imageFit={articulo.imageFit}
+          />
+        )}
 
         {/* 2. [APARTADO DE DIARIO ESCANEADO] */}
         {articulo.scanPdfFilename && (
-          <ScanViewer 
-            scanPdfFilename={articulo.scanPdfFilename} 
+          <ScanViewer
+            scanPdfFilename={articulo.scanPdfFilename}
             scanImages={articulo.scanImages}
             medio={articulo.medio}
             fecha={articulo.fecha}
           />
         )}
 
-        {/* 3. [CUERPO DEL ARTÍCULO] */}
-        <div className="w-full">
-          {/* Article Header */}
-          <header className="mb-12">
-            <div className="flex items-center gap-4 mb-8 text-xs md:text-sm uppercase tracking-widest font-bold flex-wrap">
-              <span className="text-[#8b5cf6] bg-[#8b5cf6]/10 px-4 py-1.5 rounded-full border border-[#8b5cf6]/20">
+        <article className="bg-white rounded-[2.5rem] p-8 md:p-16 shadow-[0_10px_40px_rgba(0,0,0,0.04)] border border-[#e5e7eb] mt-12">
+          <header className="border-b border-[#f3f4f6] pb-10 mb-12">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <span className="px-4 py-1.5 rounded-full border border-[#6A3FA0]/20 bg-[#6A3FA0]/5 text-[#6A3FA0] text-xs font-bold uppercase tracking-widest">
                 {articulo.categoria}
               </span>
-              <span className="text-[#4a4a4a]">{articulo.fecha}</span>
-              <span className="text-[#cccccc]">•</span>
-              <span className="text-[#4a4a4a]">{articulo.tiempo}</span>
+              <div className="flex items-center gap-4 text-xs text-[#6b7280]">
+                {articulo.medio && <span className="font-semibold">{articulo.medio}</span>}
+                {articulo.fecha && <span>• {articulo.fecha}</span>}
+              </div>
             </div>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-[#0A0A0E] mb-8 leading-[1.15] tracking-tight">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-heading font-bold text-[#0A0A0E] mb-8 leading-[1.15] tracking-tight text-left">
               {articulo.titulo}
             </h1>
-            
+
             {/* Media info (if applicable) */}
-            {(articulo.categoria === 'Artículos periodísticos' || articulo.categoria === 'Entrevistas') && (
+            {(articulo.categoria === 'Columnas de Opinión' || articulo.categoria === 'Análisis Político') && (
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-6 rounded-2xl bg-[#f8f9fa] border border-[#e5e7eb] mb-8">
                 <div className="flex-1">
-                  <p className="text-sm text-[#6b7280] font-light mb-1">
-                    {articulo.categoria === 'Artículos periodísticos' ? 'Publicado originalmente en:' : 'Referencia de Entrevista:'}
+                  <p className="text-xs uppercase tracking-widest text-[#6b7280] font-bold mb-2">
+                    Publicado en:
                   </p>
                   <div className="flex items-center gap-3">
-                    {getMediaLogo(articulo.medio) ? (
-                      <img 
-                        src={getMediaLogo(articulo.medio)!} 
-                        alt={`Logo de ${articulo.medio}`} 
-                        className="h-5.5 max-w-[90px] object-contain opacity-70 hover:opacity-95 transition-opacity" 
-                      />
-                    ) : (
-                      <span className="text-lg font-bold text-[#1a1a1a] uppercase tracking-wider">{articulo.medio || 'Archivo Histórico'}</span>
-                    )}
+                    {(() => {
+                      const logoCfg = getMediaLogoConfig(articulo.medio);
+                      if (logoCfg) {
+                        return (
+                          <img
+                            src={logoCfg.src}
+                            alt={`Logo de ${articulo.medio}`}
+                            className={logoCfg.className}
+                          />
+                        );
+                      }
+                      return (
+                        <span className="text-base font-bold text-[#1a1a1a] uppercase tracking-wider">{articulo.medio || 'Publicación Periodística'}</span>
+                      );
+                    })()}
                   </div>
                 </div>
                 {articulo.linkOriginal && (
-                  <a 
-                    href={articulo.linkOriginal} 
-                    target="_blank" 
+                  <Button
+                    href={articulo.linkOriginal}
+                    target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#8b5cf6]/10 text-[#8b5cf6] border border-[#8b5cf6]/30 hover:bg-[#8b5cf6] hover:text-white transition-all text-sm font-bold uppercase tracking-widest"
+                    variant="outline"
+                    size="sm"
                   >
-                    Ver Original ↗
-                  </a>
+                    Ir a la fuente <ArrowIcon direction="up-right" />
+                  </Button>
                 )}
               </div>
             )}
           </header>
 
           {/* Article Content */}
-          <article className="prose prose-lg max-w-none mb-20 font-light text-[#333333] leading-relaxed marker:text-[#8b5cf6] prose-headings:text-[#0A0A0E] prose-a:text-[#8b5cf6]">
-            {paragraphs.length > 0 ? (
-              paragraphs.map((para, index) => (
-                <p key={index} className="mb-6">{para}</p>
-              ))
+          <div className="prose prose-lg max-w-none mb-16 font-light text-[#333333] leading-relaxed marker:text-[#6A3FA0] prose-headings:text-[#0A0A0E] prose-a:text-[#6A3FA0] text-left">
+            {articleBlocks.length > 0 ? (
+              articleBlocks
             ) : (
               <div className="p-10 text-center border border-[#e5e7eb] rounded-2xl bg-[#f9fafb]">
-                <p className="text-xl text-[#6b7280]">El contenido de este artículo estará disponible a la brevedad.</p>
+                <p className="text-xl text-[#6b7280]">El contenido de este artículo puede consultarse mediante la fuente original o descarga de PDF.</p>
+                {articulo.linkOriginal && (
+                  <Button href={articulo.linkOriginal} target="_blank" rel="noopener noreferrer" variant="primary" size="sm" className="mt-4">
+                    Ver nota original <ArrowIcon direction="up-right" />
+                  </Button>
+                )}
               </div>
             )}
-          </article>
+          </div>
 
           {/* Embedded YouTube video for specific article */}
           {articulo.id === 'derecho-ciudad-grito-igualdad-libertad' && (
@@ -238,9 +349,9 @@ export default async function ArticuloPage({ params }: { params: Promise<{ id: s
           )}
 
           {/* Footer actions (Citation and PDF Download) */}
-          <div className="border-t border-[#e5e7eb] pt-12 flex flex-col md:flex-row gap-8 justify-between">
+          <div className="border-t border-[#e5e7eb] pt-12 flex flex-col md:flex-row gap-8 justify-between items-start md:items-center">
             <div className="flex-1 bg-[#f8f9fa] p-6 rounded-2xl border border-[#e5e7eb]">
-              <h3 className="text-[#8b5cf6] font-bold text-xs uppercase tracking-widest mb-3">Sugerencia de Cita</h3>
+              <h3 className="text-[#6A3FA0] font-bold text-xs uppercase tracking-widest mb-3">Sugerencia de Cita</h3>
               <p className="text-[#4b5563] text-sm font-mono leading-relaxed select-all">
                 Acosta, A. G. ({articulo.fecha.split(' ').pop()}). <em>{articulo.titulo}</em>.{articulo.medio ? ` Publicado en ${articulo.medio}.` : ''} Alfio Acosta. https://alfioacosta.com/articulos/{articulo.id}
               </p>
@@ -248,23 +359,21 @@ export default async function ArticuloPage({ params }: { params: Promise<{ id: s
 
             <div className="shrink-0 flex items-center">
               {articulo.pdfFilename && (
-                <a 
+                <Button
                   href={`/articulos-pdf/${encodeURIComponent(articulo.pdfFilename)}`}
                   download
-                  className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-[#8b5cf6] rounded-full hover:bg-[#7c3aed] hover:shadow-[0_0_20px_rgba(139,92,246,0.4)] overflow-hidden"
+                  variant="primary"
+                  size="md"
                 >
-                  <span className="relative z-10 flex items-center gap-2 tracking-widest uppercase text-sm">
-                    Descargar en PDF
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                  </span>
-                </a>
+                  Descargar en PDF <ArrowIcon direction="down" />
+                </Button>
               )}
             </div>
           </div>
-        </div>
+        </article>
       </div>
 
-      <Footer theme="light" logoSrc="/Footer_Noticias.png" />
+      <Footer theme="light" />
     </main>
   );
 }

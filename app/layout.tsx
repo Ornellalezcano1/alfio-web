@@ -13,12 +13,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Alfio Acosta",
+  title: {
+    default: "Alfio Acosta — Ideas que inspiran la acción política",
+    template: "%s | Alfio Acosta"
+  },
   description: "Ideas para entender el presente, intervenir en la realidad y construir el futuro. Sociólogo y politólogo.",
   icons: {
     icon: "/Flavicon.png",
     shortcut: "/Flavicon.png",
     apple: "/Flavicon.png",
+  },
+  openGraph: {
+    title: "Alfio Acosta — Ideas que inspiran la acción política",
+    description: "Ideas para entender el presente, intervenir en la realidad y construir el futuro. Sociólogo y politólogo.",
+    type: "website",
+    locale: "es_AR",
+    siteName: "Alfio Acosta",
   },
 };
 
@@ -29,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="es-AR"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

@@ -16,6 +16,25 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Probar desde un teléfono
+
+Conecta el teléfono y la computadora a la misma red y abre
+`http://192.168.0.154:3000` en el teléfono. Esa es la dirección local
+configurada actualmente en `next.config.ts` para permitir los recursos de
+desarrollo de Next.js.
+
+Si cambia la dirección de la computadora, puedes indicarla antes de iniciar el
+servidor. En PowerShell:
+
+```powershell
+$env:DEV_LAN_HOST="192.168.0.154"
+npm run dev
+```
+
+Reemplaza la dirección por la IPv4 actual (consulta `ipconfig`). Reinicia el
+servidor si cambias la configuración y asegúrate de que el firewall permita
+conexiones al puerto 3000 desde la red local.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

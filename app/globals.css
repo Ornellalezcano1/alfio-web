@@ -1,5 +1,120 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* Shared mobile type scale; desktop utilities remain unchanged. */
+  main {
+    --mobile-title: clamp(1.75rem, 7.5vw, 2rem);
+    --mobile-section: clamp(1.35rem, 6.5vw, 1.625rem);
+    font-size: 1rem;
+  }
+
+  main:not(.home-page) h1 {
+    font-size: var(--mobile-title);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  main h2 {
+    font-size: var(--mobile-section);
+    line-height: 1.25;
+  }
+
+  main h3:not(.uppercase) {
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  main h3.font-heading:not(.uppercase) {
+    font-size: var(--mobile-section);
+  }
+
+  main h4:not(.uppercase) {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  main p:not(.uppercase) {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  main p.text-xs:not(.uppercase),
+  main footer p:not(.uppercase) {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  main p.font-mono:not(.uppercase) {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  main [class~="text-[9px]"],
+  main [class~="text-[10px]"],
+  main [class~="text-[11px]"] {
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  main .uppercase {
+    letter-spacing: 0.1em;
+  }
+
+  main label[class] {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  main input,
+  main select,
+  main textarea {
+    font-size: 1rem;
+    line-height: 1.5;
+    min-width: 0;
+  }
+
+  main textarea::placeholder,
+  main input::placeholder {
+    font-size: inherit;
+  }
+
+  main .books-content h2 > span {
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+
+  main .prose p:not(.uppercase):not(.font-mono) {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .home-page h2 {
+    font-size: var(--mobile-section);
+    line-height: 1.2;
+  }
+
+  .home-page #libro h2 > span {
+    font-size: inherit;
+  }
+
+  .books-content > section {
+    margin-bottom: 3rem;
+  }
+
+  .books-content > section:last-child {
+    margin-bottom: 0;
+  }
+}
 :root {
   --background: #ffffff;
   --foreground: #171717;
