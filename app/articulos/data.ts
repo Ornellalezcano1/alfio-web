@@ -11,6 +11,7 @@ export interface Articulo {
   linkOriginal?: string;
   notaAdicional?: string;
   pdfFilename?: string;
+  contentFilename?: string;
   scanPdfFilename?: string;
   scanImages?: string[];
   bannerImage?: string;
@@ -23,11 +24,12 @@ export const articulosData: Articulo[] = [
   {
     id: 'la-juventud-radical-franja-morada',
     titulo: 'La Juventud Radical y la Franja Morada antes del 24 de marzo',
-    fecha: '24 Marzo, 2024',
+    fecha: '22 Marzo, 2025',
     categoria: 'Ensayos e Historia',
     tiempo: '8 min de lectura',
     extracto: 'Una revisión histórica sobre el posicionamiento de la Juventud Radical y Franja Morada frente al golpe de estado de 1976 y su rechazo a la violencia armada.',
     medio: 'Perfil Córdoba',
+    linkOriginal: 'https://perfil.com/cordoba/la-juventud-radical-y-la-franja-morada-antes-del-golpe-del-76-aBchj8h112Jx',
     notaAdicional: 'La versión publicada en el diario fue una versión reducida del texto original. Aquí se presenta la versión completa y original del autor.',
     pdfFilename: '7.1- La Juventud Radical y la Franja Morada antes del 24 de marzo.pdf',
     scanPdfFilename: '7.2- AGA_Perfil_L Juventud Radical- 23-03-2025.pdf',
@@ -42,7 +44,8 @@ export const articulosData: Articulo[] = [
   {
     id: 'alfonsin-y-los-intelectuales-parque-norte',
     titulo: 'Alfonsín y los intelectuales: la dimensión liberal igualitaria de Parque Norte',
-    fecha: '1 Diciembre, 2023',
+    linkOriginal: 'https://lanacion.com.ar/ideas/alfonsin-y-los-intelectuales-la-dimension-liberal-igualitaria-de-parque-norte-nid26022026/',
+    fecha: '26 Febrero, 2026',
     categoria: 'Ensayos e Historia',
     tiempo: '10 min de lectura',
     extracto: 'Análisis de la influencia del campo intelectual en el liderazgo político de Alfonsín y en la construcción del discurso "Convocatoria para una convergencia democrática".',
@@ -60,7 +63,8 @@ export const articulosData: Articulo[] = [
   {
     id: 'alfonsin-ilustrado-democracia',
     titulo: 'Alfonsín, el ilustrado de la democracia argentina',
-    fecha: '10 Diciembre, 2023',
+    linkOriginal: 'https://www.lanacion.com.ar/opinion/alfonsin-el-ilustrado-de-la-democracia-argentina-nid23032026',
+    fecha: '23 Marzo, 2026',
     categoria: 'Ensayos e Historia',
     tiempo: '6 min de lectura',
     extracto: 'Una reflexión a partir de la concepción kantiana de la ilustración para comprender el papel fundamental de Raúl Alfonsín en el retorno a la democracia y el fomento de la autonomía ciudadana.',
@@ -78,7 +82,8 @@ export const articulosData: Articulo[] = [
   {
     id: 'fantasma-argentino-peru',
     titulo: 'El nuevo fantasma argentino ya no es Venezuela, es Perú',
-    fecha: '2023',
+    linkOriginal: 'https://www.lavoz.com.ar/opinion/nuevo-fantasma-argentino-venezuela-peru_0_wRsPHxCrHj.html',
+    fecha: '9 Abril, 2026',
     categoria: 'Análisis Político',
     tiempo: '5 min de lectura',
     extracto: 'La crisis de representación y fragmentación política peruana como una advertencia real para la Argentina frente al desgaste y apatía institucional.',
@@ -106,12 +111,13 @@ export const articulosData: Articulo[] = [
   {
     id: 'recordamos-alfonsin-lo-necesitamos',
     titulo: 'Recordamos a Alfonsín no porque él lo necesite, sino porque nosotros lo necesitamos',
-    fecha: '2024',
+    linkOriginal: 'https://www.infobae.com/opinion/2024/12/04/no-recordamos-a-alfonsin-porque-el-lo-necesite-sino-porque-nosotros-lo-necesitamos/',
+    fecha: '4 Diciembre, 2024',
     categoria: 'Columnas de Opinión',
     tiempo: '6 min de lectura',
     extracto: 'Una reivindicación de la vigencia del pensamiento alfonsinista ante una época marcada por antagonismos y la necesidad urgente de consensos y diálogo.',
-    medio: 'La Nación',
-    pdfFilename: 'Recordamos a Alfonsín no porque él lo necesite, sino porque nosotros lo necesitamos. Para INFOBAE.pdf',
+    medio: 'Infobae',
+    pdfFilename: 'Recordamos a Alfonsín no porque él lo necesite, sino porque nosotros lo necesitamos.pdf',
     bannerImages: [
       '/imagenes-articulos/Recordamos_Alfonsin_1.jpg',
       '/imagenes-articulos/Recordamos_Alfonsin_2.jpg',
@@ -122,6 +128,7 @@ export const articulosData: Articulo[] = [
   {
     id: 'dia-derechos-humanos-sintesis-alfonsinista',
     titulo: 'Día de los Derechos Humanos. Libertad e igualdad, la síntesis alfonsinista',
+    linkOriginal: 'https://www.lavoz.com.ar/cultura/libertad-e-igualdad-la-sintesis-alfonsinista',
     fecha: '10 Diciembre, 2024',
     categoria: 'Columnas de Opinión',
     tiempo: '12 min de lectura',
@@ -149,6 +156,7 @@ export const articulosData: Articulo[] = [
   {
     id: 'derecho-ciudad-grito-igualdad-libertad',
     titulo: 'El derecho a la ciudad es un grito por la igualdad y la libertad',
+    linkOriginal: 'https://rdu.unc.edu.ar/items/987dc8ae-6f6e-4b44-a08f-fe2b50484e83',
     fecha: '2024',
     categoria: 'Columnas de Opinión',
     tiempo: '10 min de lectura',
@@ -167,8 +175,8 @@ export const articulosData: Articulo[] = [
     tiempo: '5 min de lectura',
     extracto: 'Análisis de la trayectoria de Keiko Fujimori, su ajustada victoria presidencial en Perú tras tres derrotas previas, y los complejos desafíos de gobernabilidad en un contexto de inestabilidad y fragmentación.',
     medio: 'Clarín',
+    contentFilename: 'keiko-fujimori-clarin.pdf',
     linkOriginal: 'https://www.clarin.com/opinion/keiko-fujimori-derrotas-victoria-ajustada-pais-gobernar_0_qJrEJVxoMh.html',
-    pdfFilename: 'keiko-fujimori-clarin.pdf',
     bannerImages: ['/imagenes-articulos/keiko.jpg']
   },
   {
@@ -179,8 +187,8 @@ export const articulosData: Articulo[] = [
     tiempo: '6 min de lectura',
     extracto: 'Análisis del panorama electoral en Colombia tras la primera vuelta de las elecciones presidenciales de 2026, el ascenso de liderazgos outsiders y la reconfiguración de la campaña digital.',
     medio: 'Perfil Córdoba',
+    contentFilename: 'el-pendulo-colombiano-perfil.pdf',
     linkOriginal: 'https://www.perfil.com/noticias/cordoba/el-pendulo-colombiano-y-el-tigre-que-no-sorprende.phtml',
-    pdfFilename: 'el-pendulo-colombiano-perfil.pdf',
     bannerImages: ['/imagenes-articulos/pendulo colombiano.jpg']
   },
   {
@@ -202,7 +210,7 @@ export const articulosData: Articulo[] = [
     tiempo: '4 min de lectura',
     extracto: 'Detrás del cuarto mandato del presidente brasileño hay una historia que desmiente cualquier determinismo: la de una madre analfabeta que se negó a aceptar el destino que la pobreza tenía «escrito» para sus hijos.',
     medio: 'Perfil Córdoba',
-    linkOriginal: 'https://www.perfil.com/cordoba/lula-el-hijo-del-brasil-de-la-pobreza-extrema-a-la-conquista-del-poder-aCoNF3p9kDHm',
+    linkOriginal: 'https://www.perfil.com/noticias/cordoba/lula-el-hijo-del-brasil-de-la-pobreza-extrema-a-la-conquista-del-poder.phtml',
     bannerImages: ['/imagenes-articulos/lula.jfif']
   }
 ];

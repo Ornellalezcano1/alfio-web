@@ -66,7 +66,7 @@ export default function Footer({ theme = 'dark' }: FooterProps) {
             </li>
             <li>
               <Link href="/sobre-mi" className="hover:text-[#6A3FA0] transition-colors duration-300 block">
-                Sobre Mí
+                Sobre mí
               </Link>
             </li>
             <li>

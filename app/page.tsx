@@ -569,8 +569,16 @@ function HeroMobile() {
 export default function Home() {
   const [activeImage, setActiveImage] = useState<string | null>(null);
 
-  // Top 3 recent articles from shared articulosData
-  const recentArticles = articulosData.slice(0, 3);
+  const highlightedArticleIds = [
+    'alfonsin-ilustrado-democracia',
+    'alfonsin-y-los-intelectuales-parque-norte',
+  ];
+  const highlightedArticles = highlightedArticleIds
+    .map((id) => articulosData.find((article) => article.id === id))
+    .filter((article): article is (typeof articulosData)[number] => Boolean(article));
+  const recentArticles = articulosData
+    .filter((article) => !highlightedArticleIds.includes(article.id))
+    .slice(0, 3);
 
   return (
     <main className="home-page min-h-screen font-sans bg-[#0B0C10] text-[#e5e4e2] selection:bg-[#6A3FA0] selection:text-white overflow-x-hidden">
@@ -697,7 +705,7 @@ export default function Home() {
               <h2 className="font-heading text-3xl md:text-6xl lg:text-[4.5rem] font-bold mb-2 text-white leading-[1.05] tracking-tight drop-shadow-xl flex flex-col items-start gap-1">
                 <span>Raúl Alfonsín</span>
                 <span className="text-2xl md:text-5xl text-[#e5e4e2]/60 font-light tracking-wide">
-                  y los intelectuales
+                  y los intelectuales: una aproximación al liberalismo político desde Parque Norte
                 </span>
               </h2>
 
@@ -744,56 +752,10 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="relative group">
-              {/* Background glow */}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#6A3FA0]/10 to-transparent blur-[80px] rounded-[3rem] opacity-50 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
-
-              <a
-                href="https://www.rosario3.com/politica/alfonsin-milei-y-dos-formas-opuestas-de-entender-la-libertad-20260424-0008.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative flex flex-col md:flex-row items-center gap-8 md:gap-12 bg-[#0A0A0E]/80 backdrop-blur-xl border border-white/10 hover:border-[#6A3FA0]/40 rounded-[2.5rem] p-8 md:p-12 transition-all duration-500 overflow-hidden group/card shadow-[0_0_40px_rgba(0,0,0,0.5)]"
-              >
-                {/* Decorative inner gradient */}
-                <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[#6A3FA0]/5 to-transparent pointer-events-none"></div>
-
-                {/* Content */}
-                <div className="flex-1 z-10 relative w-full">
-                  <div className="flex items-center gap-3 mb-6">
-                    <span className="px-3 py-1 rounded-full border border-[#6A3FA0]/40 bg-[#6A3FA0]/10 text-[#6A3FA0] text-[10px] uppercase tracking-widest font-bold">
-                      Destacado
-                    </span>
-                    <span className="text-[#e5e4e2]/40 text-xs font-light tracking-widest uppercase">
-                      Análisis de Opinión
-                    </span>
-                  </div>
-
-                  <h3 className="font-heading text-2xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-[1.2] group-hover/card:text-[#F2F4F7] transition-colors max-w-3xl">
-                    Alfonsín, Milei y dos formas opuestas de entender la libertad
-                  </h3>
-
-                  <p className="text-[#e5e4e2]/60 text-base md:text-lg font-light mb-10 max-w-2xl leading-relaxed">
-                    Columna de opinión que analiza y contrasta las visiones históricas de la libertad y la democracia representativa frente a las propuestas actuales.
-                  </p>
-
-                  <div className="inline-flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover/card:border-[#6A3FA0] group-hover/card:bg-[#6A3FA0] group-hover/card:text-white text-[#6A3FA0] transition-all duration-300 shadow-[0_0_15px_rgba(106,63,160,0)] group-hover/card:shadow-[0_0_20px_rgba(106,63,160,0.4)]">
-                      <ArrowIcon direction="up-right" className="h-5 w-5" />
-                    </div>
-                    <span className="text-white/70 group-hover/card:text-white font-bold uppercase tracking-widest text-xs transition-colors">
-                      Leer en Rosario3
-                    </span>
-                  </div>
-                </div>
-
-                {/* Visual Element / Abstraction */}
-                <div className="hidden md:flex w-1/3 aspect-square relative items-center justify-center shrink-0">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-[#6A3FA0]/10 to-transparent rounded-full blur-2xl"></div>
-                  <div className="w-48 h-48 rounded-full border border-white/5 border-t-[#6A3FA0]/60 border-l-[#6A3FA0]/30 animate-[spin_8s_linear_infinite]"></div>
-                  <div className="absolute w-32 h-32 rounded-full border border-white/10 border-b-[#6A3FA0]/80 animate-[spin_12s_linear_infinite_reverse]"></div>
-                  <div className="absolute w-16 h-16 bg-[#6A3FA0]/20 backdrop-blur-sm rounded-full shadow-[0_0_30px_rgba(106,63,160,0.3)]"></div>
-                </div>
-              </a>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {highlightedArticles.map((article) => (
+                <ArticleCard key={article.id} articulo={article} />
+              ))}
             </div>
           </div>
         </section>

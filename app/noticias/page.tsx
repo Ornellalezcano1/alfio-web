@@ -67,6 +67,7 @@ export default function NoticiasIndexPage() {
       categoria: "Presentación de Libro",
       medio: "Nuevo Diario Web",
       fecha: "29 septiembre, 2026",
+      imagen: "/Tapa_libro.jpg",
     },
     {
       titulo: "Presentarán el libro 'Raúl Alfonsín y los intelectuales' en la 16° Feria del Libro de Santiago del Estero",
@@ -75,6 +76,7 @@ export default function NoticiasIndexPage() {
       categoria: "Presentación de Libro",
       medio: "El Liberal",
       fecha: "29 septiembre, 2026",
+      imagen: "/Tapa_libro.jpg",
     },
     {
       titulo: "Alfio Acosta presentó en la UNC su libro sobre el legado político e intelectual de Alfonsín",
@@ -93,15 +95,6 @@ export default function NoticiasIndexPage() {
       medio: "Radio LV11",
       fecha: "29 septiembre, 2026",
       imagen: "/imagenes-noticias/noticia presentacion libro en santiago.webp",
-    },
-    {
-      titulo: "Alfio Acosta vuelve a Alfonsín: un libro que interpela al radicalismo en plena disputa por su identidad",
-      url: "https://nuevadatar4.com.ar/nota/2660/alfio-acosta-vuelve-a-alfonsin-un-libro-que-interpela-al-radicalismo-en-plena-disputa-por-su-identidad/",
-      extracto: "Mientras la UCR cordobesa atraviesa sus internas y discute su rumbo político, Alfio Acosta recorre el país recuperando las ideas de Alfonsín y el histórico discurso de Parque Norte. Una historia que cruza universidad pública, militancia y democracia.",
-      categoria: "Prensa",
-      medio: "Nueva Data R4",
-      fecha: "",
-      imagen: "/imagenes-noticias/imagen alfio acosta vuelve a alfonsin.jpg",
     },
     {
       titulo: "Presentan en la UNC 'Alfonsín y los intelectuales', de Alfio Acosta",
@@ -176,6 +169,24 @@ export default function NoticiasIndexPage() {
       medio: "El Tribuno de Jujuy",
       fecha: "Agosto 2026",
       imagen: "/imagenes-articulos/Alfonsin_Intelectuales_3.jpg",
+    },
+    {
+      titulo: "Alfio Acosta vuelve a Alfonsín: un libro que interpela al radicalismo en plena disputa por su identidad",
+      url: "https://nuevadatar4.com.ar/nota/2660/alfio-acosta-vuelve-a-alfonsin-un-libro-que-interpela-al-radicalismo-en-plena-disputa-por-su-identidad/",
+      extracto: "Mientras la UCR cordobesa atraviesa sus internas y discute su rumbo político, Alfio Acosta recorre el país recuperando las ideas de Alfonsín y el histórico discurso de Parque Norte. Una historia que cruza universidad pública, militancia y democracia.",
+      categoria: "Prensa",
+      medio: "Nueva Data R4",
+      fecha: "",
+      imagen: "/imagenes-noticias/imagen alfio acosta vuelve a alfonsin.jpg",
+    },
+    {
+      titulo: "Alfonsín vuelve a la UNC: una lectura radical para pensar la política cuando el ruido reemplaza a las ideas",
+      url: "https://nuevadatar4.com.ar/nota/2015/alfonsin-vuelve-a-la-unc-una-lectura-radical-para-pensar-la-politica-cuando-el-ruido-reemplaza-a-las-ideas/",
+      extracto: "Política, ideas y democracia.",
+      categoria: "Prensa",
+      medio: "Nueva Data R4",
+      fecha: "",
+      imagen: "/Tapa_libro.jpg",
     }
   ];
 
@@ -289,7 +300,7 @@ export default function NoticiasIndexPage() {
                         <img
                           src={noticia.logoMedio}
                           alt={`Logo de ${noticia.medio}`}
-                          className="h-3.5 max-w-[70px] object-contain brightness-0 invert opacity-60 group-hover:opacity-90 transition-opacity"
+                          className="h-3.5 max-w-[70px] object-contain opacity-80 group-hover:opacity-100 transition-opacity"
                         />
                       ) : (
                         <span className="text-xs text-[#e5e4e2]/40 font-light">

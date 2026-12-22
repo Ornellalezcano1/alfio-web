@@ -109,7 +109,7 @@ export default async function ArticuloPage({ params }: { params: Promise<{ id: s
     notFound();
   }
 
-  const rawText = getArticleText(articulo.pdfFilename || articulo.id);
+  const rawText = getArticleText(articulo.contentFilename || articulo.pdfFilename || articulo.id);
   const cleanText = rawText ? cleanArticleBodyText(rawText, articulo.titulo) : '';
 
   // Reconstruction pipeline for PDF text to eliminate single-word per line bug
@@ -130,7 +130,7 @@ export default async function ArticuloPage({ params }: { params: Promise<{ id: s
 
       const isHeading = /^¿[^\.\?]+\?$/i.test(trimmed) ||
         (trimmed.startsWith('¿') && trimmed.includes('?') && trimmed.length < 120) ||
-        /^(bibliograf[íi]a|referencias(\s+bibliogr[áa]ficas)?)$/i.test(trimmed) ||
+        /^(bibliograf[íi]a|referencias(?:\s+(?:bibliogr[áa]ficas|hemerogr[áa]ficas))?)$/i.test(trimmed) ||
         /^(introducci[oó]n|conclusi[oó]n|palabras\s+clave)$/i.test(trimmed);
 
       if (isHeading) {
@@ -157,62 +157,76 @@ export default async function ArticuloPage({ params }: { params: Promise<{ id: s
     return blocks.map(b => b.replace(/\s+/g, ' ').trim()).filter(b => b.length > 0);
   };
 
-  const paragraphBlocks = (
+  const reconstructedBlocks = (
     articulo.id === 'el-precariado' ||
     articulo.id === 'lula-el-hijo-del-brasil'
   )
     ? cleanText.split(/\n\s*\n/).map(block => block.trim()).filter(Boolean)
     : reconstructParagraphs(cleanText);
+  const blocksWithReferenceHeadings = reconstructedBlocks.flatMap((block) => {
+    const match = block.match(/^(Referencias(?:\s+(?:bibliográficas|hemerográficas))?|Bibliografía)\s+(?=[A-ZÁÉÍÓÚÑ])/i);
+    return match
+      ? [`## ${match[1]}`, block.slice(match[0].length).trim()]
+      : [block];
+  });
+  const paragraphBlocks = articulo.id === 'derecho-ciudad-grito-igualdad-libertad'
+    ? blocksWithReferenceHeadings.flatMap((block) =>
+        block.split(/(?=●\s*)/).map((part) => part.trim()).filter(Boolean)
+      )
+    : blocksWithReferenceHeadings;
 
   // Render reconstructed blocks to semantic JSX
   const articleBlocks = paragraphBlocks.map((block, idx) => {
-    const isQuestionHeading = /^¿[^\.\?]+\?$/i.test(block) || (block.startsWith('¿') && block.includes('?') && block.length < 120);
-    const isBiblioHeading = /^(bibliograf[íi]a|referencias(\s+bibliogr[áa]ficas)?)$/i.test(block);
-    const isSubheading = /^(el nacimiento de|la fundación de|tres días después|en segundo lugar|en primer lugar)/i.test(block) && block.length < 90;
+    const contentBlock = block.replace(/^##\s*/, '').trim();
+    const isQuestionHeading = /^¿[^\.\?]+\?$/i.test(contentBlock) || (contentBlock.startsWith('¿') && contentBlock.includes('?') && contentBlock.length < 120);
+    const isBiblioHeading = /^(bibliograf[íi]a|referencias(?:\s+(?:bibliogr[áa]ficas|hemerogr[áa]ficas))?)$/i.test(contentBlock);
+    const isSubheading = /^(el nacimiento de|la fundación de|tres días después|en segundo lugar|en primer lugar)/i.test(contentBlock) && contentBlock.length < 90;
 
     if (isBiblioHeading) {
       return (
         <h2 key={idx} className="text-2xl font-bold font-heading text-[#0A0A0E] mt-12 mb-6 pt-6 border-t border-gray-200">
-          <strong className="font-bold text-[#0A0A0E]">Referencias bibliográficas</strong>
+          <strong className="font-bold text-[#0A0A0E]">{contentBlock}</strong>
         </h2>
       );
     }
 
-    if (isQuestionHeading || isSubheading || (articulo.id === 'el-precariado' && block === 'Carencia y pérdida')) {
+    if (isQuestionHeading || isSubheading || (articulo.id === 'el-precariado' && contentBlock === 'Carencia y pérdida')) {
       return (
         <h2 key={idx} className="text-2xl md:text-3xl font-heading font-bold text-[#0A0A0E] mt-10 mb-5 leading-snug">
-          {block}
+          {contentBlock}
         </h2>
       );
     }
 
-    if (block.startsWith('“') || block.startsWith('"') || (block.includes('“') && block.length < 250)) {
+    if (contentBlock.startsWith('“') || contentBlock.startsWith('"') || (contentBlock.includes('“') && contentBlock.length < 250)) {
       return (
         <blockquote key={idx} className="my-8 pl-6 border-l-4 border-[#6A3FA0] italic text-[#2d3748] bg-[#f8f9fa] py-4 pr-4 rounded-r-2xl text-base md:text-lg font-light leading-relaxed">
-          {block}
+          {contentBlock}
         </blockquote>
       );
     }
 
-    if (/^(\d+[\.\)]|\-|\•)\s+/.test(block)) {
+    if (/^(\d+[\.\)]|\-|\•|●)\s+/.test(contentBlock)) {
+      const item = contentBlock.match(/^(\d+[\.\)]|\-|\•|●)\s+(.+)$/);
       return (
-        <div key={idx} className="my-4 p-4 bg-[#f8f9fa] rounded-2xl border border-gray-100 text-[#2d3748] leading-relaxed">
-          <p className="font-medium text-base">{block}</p>
+        <div key={idx} className="my-4 grid grid-cols-[2rem_minmax(0,1fr)] gap-3 p-4 bg-[#f8f9fa] rounded-2xl border border-gray-100 text-[#2d3748] leading-relaxed">
+          <span className="text-right font-semibold tabular-nums">{item?.[1]}</span>
+          <p className="min-w-0 text-base">{item?.[2] ?? contentBlock}</p>
         </div>
       );
     }
 
-    if (/^[A-Z][a-z]+,\s+[A-Z]\.\s+\(\d{4}\)/.test(block)) {
+    if (/^[A-Z][a-z]+,\s+[A-Z]\.\s+\(\d{4}\)/.test(contentBlock)) {
       return (
         <p key={idx} className="mb-4 pl-6 -indent-6 text-sm text-[#4b5563] font-mono leading-relaxed">
-          {block}
+          {contentBlock}
         </p>
       );
     }
 
     return (
       <p key={idx} className="mb-6 text-base md:text-lg text-[#333333] font-light leading-[1.8] max-w-[68ch]">
-        {block}
+        {contentBlock}
       </p>
     );
   });
@@ -357,7 +371,18 @@ export default async function ArticuloPage({ params }: { params: Promise<{ id: s
               </p>
             </div>
 
-            <div className="shrink-0 flex items-center">
+            <div className="shrink-0 flex flex-wrap items-center gap-3">
+              {articulo.linkOriginal && (
+                <Button
+                  href={articulo.linkOriginal}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outline"
+                  size="md"
+                >
+                  Fuente original <ArrowIcon direction="up-right" />
+                </Button>
+              )}
               {articulo.pdfFilename && (
                 <Button
                   href={`/articulos-pdf/${encodeURIComponent(articulo.pdfFilename)}`}

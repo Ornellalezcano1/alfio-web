@@ -702,6 +702,8 @@ export default function SobreMi() {
                   <div className="text-[#e5e4e2]/70 font-light leading-relaxed text-sm md:text-base space-y-2 mb-4">
                     <p>Doctorando en Ciencia Política en el Centro de Estudios Avanzados (CEA) de la UNC.</p>
                     <p>Investigador en Teoría Política Moderna y Autor del libro <em>Raúl Alfonsín y los intelectuales</em>. Publicaciones en Revista Estudios (CEA) y Todo es Historia.</p>
+                    <p>Recibí una mención especial por el trabajo titulado <em>Protección del medio ambiente</em>, presentado en el Seminario Internacional de Derecho Penal del Riesgo, organizado por la cátedra A de Derecho Penal II de la Facultad de Derecho y Ciencias Sociales de la Universidad Nacional de Córdoba.</p>
+                    <p>He realizado y continúo realizando diversos cursos de grado y posgrado en distintas instituciones académicas del país.</p>
                   </div>
 
                   {/* Imagen 04 con Lightbox */}

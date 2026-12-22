@@ -72,6 +72,7 @@ export default function Libros() {
   const videosRef = useRef<HTMLDivElement>(null);
   const flyerDialogRef = useRef<HTMLDialogElement>(null);
   const [presentacionActiva, setPresentacionActiva] = useState('rosario');
+  const [caraLibro, setCaraLibro] = useState<'portada' | 'contratapa'>('portada');
 
   const presentacionSeleccionada =
     presentacionesLibro.find(
@@ -121,7 +122,7 @@ export default function Libros() {
         <PageHeader
           badge="Publicación Académica"
           titleMain="Libros y"
-          titleHighlight="Obras Destacadas"
+          titleHighlight="Publicaciones Especiales"
           description="Exploración de las obras publicadas, investigaciones profundas y ensayos estructurales sobre la historia y la teoría política argentina."
         />
 
@@ -134,14 +135,28 @@ export default function Libros() {
 
             {/* Book Cover Image */}
             <div className="w-full lg:w-5/12 shrink-0 relative z-10 perspective-1000">
-              <div className="relative aspect-[2/3] w-full max-w-md mx-auto shadow-[20px_20px_50px_rgba(0,0,0,0.8)] rounded-2xl overflow-hidden border border-white/10 transform transition-transform hover:scale-[1.02] duration-500 group">
+              <div className="relative aspect-[32/43] w-full max-w-md mx-auto shadow-[20px_20px_50px_rgba(0,0,0,0.8)] rounded-2xl overflow-hidden border border-white/10 transform transition-transform hover:scale-[1.02] duration-500 group">
                 <Image
-                  src="/Tapa_libro.jpg"
-                  alt="Raúl Alfonsín y los intelectuales"
+                  src={caraLibro === 'portada' ? '/Tapa_libro.jpg' : '/Contratapa_libro.jpg'}
+                  alt={`${caraLibro === 'portada' ? 'Portada' : 'Contratapa'} de Raúl Alfonsín y los intelectuales`}
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-contain transition-opacity duration-300"
                   priority
                 />
+              </div>
+              <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Elegir cara del libro">
+                {(['portada', 'contratapa'] as const).map((cara) => (
+                  <button
+                    key={cara}
+                    type="button"
+                    aria-pressed={caraLibro === cara}
+                    onClick={() => setCaraLibro(cara)}
+                    className={`rounded-full border px-4 py-2 text-xs font-semibold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A3FA0] ${caraLibro === cara ? 'border-[#6A3FA0] bg-[#6A3FA0] text-white' : 'border-white/15 bg-white/5 text-white/70 hover:border-[#6A3FA0]/60'}`}
+                  >
+                    {cara}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -163,7 +178,7 @@ export default function Libros() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
                 <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
                   <h4 className="text-[#6A3FA0] text-[10px] uppercase tracking-widest font-bold mb-1">Editorial</h4>
-                  <p className="text-white text-sm font-medium">Editorial UNC y EUDEBA</p>
+                  <p className="text-white text-sm font-medium">Editorial de la Universidad Nacional de Córdoba y EUDEBA</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
                   <h4 className="text-[#6A3FA0] text-[10px] uppercase tracking-widest font-bold mb-1">Prólogo</h4>
@@ -174,8 +189,12 @@ export default function Libros() {
                   <p className="text-white text-sm font-medium">Fabián Bosoer</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                  <h4 className="text-[#6A3FA0] text-[10px] uppercase tracking-widest font-bold mb-1">Autor</h4>
+                  <p className="text-white text-sm font-medium">Alfio Germán Acosta</p>
+                </div>
+                <div className="bg-white/5 border border-white/10 p-4 rounded-2xl">
                   <h4 className="text-[#6A3FA0] text-[10px] uppercase tracking-widest font-bold mb-1">Páginas & Formato</h4>
-                  <p className="text-white text-sm font-medium">412 págs. (Enf. Cualitativo)</p>
+                  <p className="text-white text-sm font-medium">412 páginas</p>
                 </div>
               </div>
 
@@ -523,11 +542,11 @@ export default function Libros() {
                 className="group bg-white/5 hover:bg-[#110524]/50 border border-white/10 hover:border-[#6A3FA0]/40 p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <div className="h-8 flex items-center mb-4">
+                  <div className="mb-4 flex h-6 w-24 items-center">
                     <img
                       src="/Logo_of_La_Voz_del_interior_newspaper_since_2009.svg"
                       alt="La Voz del Interior"
-                      className="h-3.5 max-w-[85px] md:h-5 md:max-w-[120px] object-contain brightness-0 invert opacity-60 group-hover:opacity-100 transition-opacity"
+                      className="h-4 w-20 object-contain brightness-0 invert opacity-80 transition-opacity group-hover:opacity-100"
                     />
                   </div>
                   <p className="text-white/80 text-sm font-light leading-relaxed mb-6 group-hover:text-white transition-colors">
@@ -547,11 +566,11 @@ export default function Libros() {
                 className="group bg-white/5 hover:bg-[#110524]/50 border border-white/10 hover:border-[#6A3FA0]/40 p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <div className="h-8 flex items-center mb-4">
+                  <div className="mb-4 flex h-6 w-24 items-center">
                     <img
                       src="/Perfil_logo.svg"
                       alt="Perfil"
-                      className="h-3.5 max-w-[90px] object-contain brightness-0 invert opacity-60 group-hover:opacity-100 transition-opacity"
+                      className="h-4 w-20 object-contain brightness-0 invert opacity-80 transition-opacity group-hover:opacity-100"
                     />
                   </div>
                   <p className="text-white/80 text-sm font-light leading-relaxed mb-6 group-hover:text-white transition-colors">
