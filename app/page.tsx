@@ -567,7 +567,8 @@ function HeroMobile() {
 }
 
 export default function Home() {
-  const [activeImage, setActiveImage] = useState<string | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+  const militingImages = [1, 2, 3, 4].map((item) => `/Militando_Ideas_${item}.jpeg`);
 
   const highlightedArticleIds = [
     'alfonsin-ilustrado-democracia',
@@ -776,15 +777,15 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {[1, 2, 3, 4].map((item) => (
+              {militingImages.map((image, index) => (
                 <div
-                  key={item}
-                  onClick={() => setActiveImage(`/Militando_Ideas_${item}.jpeg`)}
+                  key={image}
+                  onClick={() => setActiveImageIndex(index)}
                   className="aspect-square bg-[#0A0A0E] rounded-2xl border border-white/5 flex items-center justify-center group overflow-hidden relative shadow-[0_0_20px_rgba(0,0,0,0.3)] hover:border-[#6A3FA0]/40 transition-all duration-300 cursor-pointer"
                 >
                   <Image
-                    src={`/Militando_Ideas_${item}.jpeg`}
-                    alt={`Militando Ideas ${item}`}
+                    src={image}
+                    alt={`Militando Ideas ${index + 1}`}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                     sizes="(max-width: 768px) 50vw, 25vw"
@@ -918,24 +919,50 @@ export default function Home() {
         <Footer />
       </div>
 
-      {activeImage && (
+      {activeImageIndex !== null && (
         <div
-          className="fixed inset-0 z-[200] md:z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out animate-fade-in"
-          onClick={() => setActiveImage(null)}
+          className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out animate-fade-in"
+          onClick={() => setActiveImageIndex(null)}
         >
           {/* Close button */}
           <button
             type="button"
             aria-label="Cerrar fotografía"
-            className="absolute top-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/70 text-white md:top-6 md:right-6 md:h-auto md:w-auto md:border-0 md:bg-transparent md:text-white/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
-            onClick={() => setActiveImage(null)}
+            className="absolute top-4 right-4 z-[210] flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/70 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors md:top-6 md:right-6"
+            onClick={() => setActiveImageIndex(null)}
           >
             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
 
+          <button
+            type="button"
+            aria-label="Ver fotografía anterior"
+            className="absolute left-3 top-1/2 z-[210] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/70 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors md:left-8"
+            onClick={(event) => {
+              event.stopPropagation();
+              setActiveImageIndex((current) => current === null ? null : (current - 1 + militingImages.length) % militingImages.length);
+            }}
+          >
+            <span className="sr-only">Anterior</span>
+            <ArrowIcon direction="left" className="h-6 w-6" />
+          </button>
+
+          <button
+            type="button"
+            aria-label="Ver fotografía siguiente"
+            className="absolute right-3 top-1/2 z-[210] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/70 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors md:right-8"
+            onClick={(event) => {
+              event.stopPropagation();
+              setActiveImageIndex((current) => current === null ? null : (current + 1) % militingImages.length);
+            }}
+          >
+            <span className="sr-only">Siguiente</span>
+            <ArrowIcon direction="right" className="h-6 w-6" />
+          </button>
+
           <div className="relative max-w-5xl max-h-[85vh] w-full h-full flex items-center justify-center">
             <img
-              src={activeImage}
+              src={militingImages[activeImageIndex]}
               alt="Militando Ideas Vista Ampliada"
               className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl border border-white/10"
             />
